@@ -2,12 +2,36 @@
 
 ![ci](https://github.com/olamida/rtos-sched-lab/actions/workflows/ci.yml/badge.svg)
 
-
 **Question:** can the standard real-time scheduling results (utilisation bounds, exact response-time analysis,
-EDF, priority-inversion protocols) be *checked against a simulation* instead of just quoted? Pure Python, no dependencies
+EDF, priority-inversion protocols) be *checked against a simulation* instead of just quoted, so that the choice of schedulability test and locking protocol for a firmware task set rests on evidence? Pure Python, no dependencies
 besides matplotlib for the figure.
 
 ![results](figures/fig_rt.png)
+
+## At a glance
+
+![Infographic summarising the rtos-sched-lab results](figures/infographic.png)
+
+![Animation: Replay of the repo's scheduler simulator showing priority inversion and two fixes.](figures/anim_inversion.gif)
+
+*Replay of the repo's scheduler simulator showing priority inversion and two fixes. Regenerate with `python experiments/make_media.py`.*
+
+## Research context
+
+**Problem.** Control, avionics and automotive firmware must *demonstrate* that deadlines are met, and priority inversion has caused well-known real-world failures. Textbook utilisation bounds are safe but pessimistic, and exact analysis is easy to get subtly wrong. **Decision it informs:** which schedulability test to use for task admission, and which locking protocol (none, priority inheritance, immediate ceiling) to configure for shared resources.
+
+**Published methods this repository implements or compares.**
+* **Rate-monotonic and EDF utilisation bounds** (Liu & Layland 1973).
+* **Exact response-time analysis** for fixed priorities, with a blocking term (Joseph & Pandya 1986; Audsley et al. 1993).
+* **Priority inheritance and ceiling protocols** (Sha, Rajkumar & Lehoczky 1990) and a **UUniFast** random task-set generator (Bini & Buttazzo 2005).
+
+**Industry tools this maps to (next steps, not used here).** Zephyr and FreeRTOS (priority-inheritance mutexes), RTEMS / POSIX `PRIO_PROTECT` (ceiling), trace tools such as Tracealyzer for measured response times, and schedulability tools such as Cheddar and MAST. None is used here; the next step is to compare these predictions with traces from a real RTOS.
+
+**Open research questions.**
+* Do the analysis-versus-simulation agreements survive release jitter, context-switch cost and nested or multiple resources?
+* How do the results extend to multicore (partitioned and global EDF)?
+* Do measured response times on a real RTOS (Zephyr/FreeRTOS) stay inside the analytic bounds?
+
 
 ## What is here
 * `analysis.py`: Liu-Layland bound, exact fixed-priority **response-time analysis** (with a blocking term), EDF utilisation test, blocking bounds for priority inheritance / immediate ceiling.
@@ -37,21 +61,10 @@ python experiments/run_experiments.py && python experiments/make_figures.py
 ```
 MIT licensed.
 
+## References
 
-## Simulated animation
-
-[![Priority inversion under none/PIP/ICPP protocols](figures/demo_schedule.gif)](figures/demo_schedule.gif)
-
-*Priority inversion under none/PIP/ICPP protocols. Regenerate with `python experiments/make_animation.py`; the frames are produced by this project's own simulator.*
-
-
-## How this connects
-
-Verification companion to [`stc-formal`](https://github.com/olamida/stc-formal); embedded context shared with [`embedded-autonomy-sim`](https://github.com/olamida/embedded-autonomy-sim).
-
-## Portfolio documentation
-
-- [`APP-GUIDE.md`](APP-GUIDE.md) — work executed and work still to do.
-- [`USER-GUIDE.md`](USER-GUIDE.md) — end-user manual.
-- [`PENDING-TASKS.md`](PENDING-TASKS.md) — AI session-continuity ledger.
-- [`SYSTEM-DOCUMENTATION.md`](SYSTEM-DOCUMENTATION.md) — developer/architecture reference.
+1. Liu, C. L. and Layland, J. W. (1973). Scheduling algorithms for multiprogramming in a hard-real-time environment. *Journal of the ACM* 20(1), 46-61. doi:10.1145/321738.321743
+2. Joseph, M. and Pandya, P. (1986). Finding response times in a real-time system. *The Computer Journal* 29(5), 390-395.
+3. Audsley, N., Burns, A., Richardson, M., Tindell, K. and Wellings, A. (1993). Applying new scheduling theory to static priority pre-emptive scheduling. *Software Engineering Journal* 8(5).
+4. Sha, L., Rajkumar, R. and Lehoczky, J. P. (1990). Priority inheritance protocols: an approach to real-time synchronization. *IEEE Transactions on Computers* 39(9).
+5. Bini, E. and Buttazzo, G. (2005). Measuring the performance of schedulability tests. *Real-Time Systems* 30, doi:10.1007/s11241-005-0507-9 (the UUniFast generator).
